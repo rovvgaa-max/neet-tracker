@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEET 2027 Master Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-accent: #6b4cff;
+            --card-bg: rgba(20, 20, 25, 0.6);
+            --text-primary: #f1f1f2;
+            --text-secondary: #a1a1aa;
+            --table-header-tint: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --bg-overlay: rgba(0, 0, 0, 0.4);
+            --bg-blur: 12px;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+        }
+
+        body {
+            background-color: #0f0f13;
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s ease;
+        }
+
+        #bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            z-index: -2;
+            transition: background-image 0.5s ease;
+        }
+
+        #bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: var(--bg-overlay);
+            backdrop-filter: blur(var(--bg-blur));
+            -webkit-backdrop-filter: blur(var(--bg-blur));
+            z-index: -1;
+            transition: all 0.3s ease;
+        }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* Layout */
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+        }
+
+        .header-left h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.2rem;
+        }
+
+        .header-left p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* Buttons */
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary-accent);
+            border-color: var(--primary-accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary-accent);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 1rem 1.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tab {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: var(--table-header-tint);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .search-input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            width: 250px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-accent);
+        }
+
+        select.filter-select {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        /* Table Area */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 1200px;
+        }
+
+        th {
+            background: var(--table-header-tint);
+            padding: 1rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Subject Pill */
+        .subj-pill {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+        .subj-Physics { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .subj-Chemistry { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .subj-Biology { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+        .chapter-name {
+            font-weight: 500;
+            display: block;
+        }
+
+        /* Checkboxes Customization */
+        input[type="checkbox"] {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 1px solid var(--text-secondary);
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        input[type="checkbox"]:checked {
+            background: var(--primary-accent);
+            border-color: var(--primary-accent);
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 12px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Selects inside Table */
+        .table-select {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.4rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Settings Modal */
+        .settings-overlay {
+            position: fixed;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            justify-content: flex-end;
+        }
+
+        .settings-drawer {
+            width: 400px;
+            background: var(--card-bg);
+            border-left: 1px solid var(--border-color);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            height: 100%;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .settings-overlay.active { display: flex; }
+        .settings-overlay.active .settings-drawer { transform: translateX(0); }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .setting-group label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .preset-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem;
+            border-radius: 6px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .preset-btn:hover { background: rgba(255,255,255,0.1); }
+
+        .color-picker-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            background: transparent;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: 1px solid var(--border-color); border-radius: 50%; }
+
+        input[type="range"] { width: 100%; }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        .file-input-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+    </style>
+</head>
+<body>
+
+    <div id="bg-image"></div>
+    <div id="bg-overlay"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="glass">
+            <div class="header-left">
+                <h1>NEET 2027 Master Workspace</h1>
+                <p>NMC Rationalized Syllabus Tracker & Analytics</p>
+            </div>
+            <div class="header-right">
+                <button class="btn" onclick="exportData()">💾 Export JSON</button>
+                <div class="file-input-wrapper">
+                    <button class="btn">📂 Import JSON</button>
+                    <input type="file" id="importFile" accept=".json" onchange="importData(event)">
+                </div>
+                <button class="btn btn-primary" onclick="toggleSettings()">⚙️ Settings</button>
+            </div>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card glass">
+                <div class="stat-header">
+                    <span>Overall Progress</span>
+                    <span id="stat-overall-val">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="stat-overall-bar" style="width: 0%"></div>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: auto;">
+                    Chapters Mastered: <span id="stat-mastered" style="color: var(--text-primary);">0</span> / 81
+                </div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-header">
+                    <span>Physics (29 Units)</span>
+                    <span id="stat-phy-val">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="stat-phy-bar" style="width: 0%; background: #3b82f6;"></div>
+                </div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-header">
+                    <span>Chemistry (20 Units)</span>
+                    <span id="stat-chem-val">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="stat-chem-bar" style="width: 0%; background: #f59e0b;"></div>
+                </div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-header">
+                    <span>Biology (32 Units)</span>
+                    <span id="stat-bio-val">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="stat-bio-bar" style="width: 0%; background: #10b981;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Area -->
+        <div class="controls glass">
+            <div class="tabs" id="subject-tabs">
+                <button class="tab active" data-filter="All">All Subjects</button>
+                <button class="tab" data-filter="Physics">Physics</button>
+                <button class="tab" data-filter="Chemistry">Chemistry</button>
+                <button class="tab" data-filter="Biology">Biology</button>
+                <button class="tab" data-filter="Class11">Class 11</button>
+                <button class="tab" data-filter="Class12">Class 12</button>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <select class="filter-select" id="confidence-filter">
+                    <option value="All">All Confidence Levels</option>
+                    <option value="🔴 Low">🔴 Weak / Low</option>
+                    <option value="🟡 Medium">🟡 Medium</option>
+                    <option value="🟢 Mastered">🟢 Mastered</option>
+                </select>
+                <input type="text" id="search-bar" class="search-input" placeholder="Search chapters...">
+            </div>
+        </div>
+
+        <!-- Table Area -->
+        <div class="table-container glass">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Chapter / Unit</th>
+                        <th>Lectures</th>
+                        <th>NCERT Read</th>
+                        <th>Notes/Map</th>
+                        <th>DPPs</th>
+                        <th>PYQs</th>
+                        <th>Rev 1 (D3)</th>
+                        <th>Rev 2 (D7)</th>
+                        <th>Rev 3 (D21)</th>
+                        <th>Mistakes Log</th>
+                        <th>Confidence</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <!-- Dynamic Content -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Settings Drawer -->
+    <div class="settings-overlay" id="settings-overlay">
+        <div class="settings-drawer">
+            <div class="drawer-header">
+                <h2>Workspace Settings</h2>
+                <button class="btn" onclick="toggleSettings()">✕</button>
+            </div>
+
+            <!-- Theme Presets -->
+            <div class="setting-group">
+                <label>Theme Presets</label>
+                <div class="preset-grid">
+                    <button class="preset-btn" onclick="applyTheme('Notion Dark')">Notion Dark</button>
+                    <button class="preset-btn" onclick="applyTheme('Midnight Obsidian')">Midnight Obsidian</button>
+                    <button class="preset-btn" onclick="applyTheme('Cyber Rose')">Cyber Rose</button>
+                    <button class="preset-btn" onclick="applyTheme('Forest Sage')">Forest Sage</button>
+                </div>
+            </div>
+
+            <!-- Colors -->
+            <div class="setting-group">
+                <label>Custom Colors</label>
+                <div class="color-picker-row">
+                    <span>Accent Color</span>
+                    <input type="color" id="color-accent" value="#6b4cff">
+                </div>
+                <div class="color-picker-row">
+                    <span>Background (Glass)</span>
+                    <input type="color" id="color-bg" value="#141419">
+                </div>
+                <div class="color-picker-row">
+                    <span>Text Primary</span>
+                    <input type="color" id="color-text" value="#f1f1f2">
+                </div>
+            </div>
+
+            <!-- Wallpaper -->
+            <div class="setting-group">
+                <label>Wallpaper Presets</label>
+                <div class="preset-grid">
+                    <button class="preset-btn" onclick="setWallpaper('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=2000&auto=format&fit=crop')">Deep Space</button>
+                    <button class="preset-btn" onclick="setWallpaper('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2000&auto=format&fit=crop')">Dark Grid</button>
+                    <button class="preset-btn" onclick="setWallpaper('https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2000&auto=format&fit=crop')">Lo-Fi Room</button>
+                    <button class="preset-btn" onclick="setWallpaper('https://images.unsplash.com/photo-1448375240586-882707db8855?q=80&w=2000&auto=format&fit=crop')">Forest Mist</button>
+                </div>
+                <label style="margin-top:0.5rem">Custom URL</label>
+                <input type="text" id="custom-wp-url" class="search-input" style="width:100%" placeholder="Paste image URL..." onchange="setWallpaper(this.value)">
+            </div>
+
+            <!-- Glass Settings -->
+            <div class="setting-group">
+                <label>Background Overlay Opacity</label>
+                <input type="range" id="slider-opacity" min="0" max="1" step="0.05" value="0.4">
+                
+                <label>Glass Blur</label>
+                <input type="range" id="slider-blur" min="0" max="30" step="1" value="12">
+            </div>
+            
+            <div style="margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-secondary); font-size: 0.8rem;">
+                All data auto-saves locally. Target: NEET 2027.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ARCHITECTURE ---
+        const initialSyllabus = [
+            // PHYSICS (29)
+            { id: 'p1', subject: 'Physics', class: 11, name: 'Units & Measurements' },
+            { id: 'p2', subject: 'Physics', class: 11, name: 'Motion in a Straight Line' },
+            { id: 'p3', subject: 'Physics', class: 11, name: 'Motion in a Plane' },
+            { id: 'p4', subject: 'Physics', class: 11, name: 'Laws of Motion' },
+            { id: 'p5', subject: 'Physics', class: 11, name: 'Work, Energy & Power' },
+            { id: 'p6', subject: 'Physics', class: 11, name: 'Rotational Motion' },
+            { id: 'p7', subject: 'Physics', class: 11, name: 'Gravitation' },
+            { id: 'p8', subject: 'Physics', class: 11, name: 'Mechanical Props of Solids' },
+            { id: 'p9', subject: 'Physics', class: 11, name: 'Mechanical Props of Fluids' },
+            { id: 'p10', subject: 'Physics', class: 11, name: 'Thermal Props of Matter' },
+            { id: 'p11', subject: 'Physics', class: 11, name: 'Thermodynamics' },
+            { id: 'p12', subject: 'Physics', class: 11, name: 'Kinetic Theory of Gases' },
+            { id: 'p13', subject: 'Physics', class: 11, name: 'Oscillations' },
+            { id: 'p14', subject: 'Physics', class: 11, name: 'Waves' },
+            { id: 'p15', subject: 'Physics', class: 12, name: 'Electrostatics (Charges & Fields)' },
+            { id: 'p16', subject: 'Physics', class: 12, name: 'Electrostatics (Potential & Cap)' },
+            { id: 'p17', subject: 'Physics', class: 12, name: 'Current Electricity' },
+            { id: 'p18', subject: 'Physics', class: 12, name: 'Moving Charges & Magnetism' },
+            { id: 'p19', subject: 'Physics', class: 12, name: 'Magnetism & Matter' },
+            { id: 'p20', subject: 'Physics', class: 12, name: 'Electromagnetic Induction' },
+            { id: 'p21', subject: 'Physics', class: 12, name: 'Alternating Current' },
+            { id: 'p22', subject: 'Physics', class: 12, name: 'Electromagnetic Waves' },
+            { id: 'p23', subject: 'Physics', class: 12, name: 'Ray Optics & Optical Inst' },
+            { id: 'p24', subject: 'Physics', class: 12, name: 'Wave Optics' },
+            { id: 'p25', subject: 'Physics', class: 12, name: 'Dual Nature of Rad & Matter' },
+            { id: 'p26', subject: 'Physics', class: 12, name: 'Atoms' },
+            { id: 'p27', subject: 'Physics', class: 12, name: 'Nuclei' },
+            { id: 'p28', subject: 'Physics', class: 12, name: 'Semiconductor Electronics' },
+            { id: 'p29', subject: 'Physics', class: 12, name: 'Practical/Experimental Skills' },
+
+            // CHEMISTRY (20)
+            { id: 'c1', subject: 'Chemistry', class: 11, name: 'Some Basic Concepts of Chem' },
+            { id: 'c2', subject: 'Chemistry', class: 11, name: 'Structure of Atom' },
+            { id: 'c3', subject: 'Chemistry', class: 11, name: 'Periodic Table & Periodicity' },
+            { id: 'c4', subject: 'Chemistry', class: 11, name: 'Chemical Bonding & Struct' },
+            { id: 'c5', subject: 'Chemistry', class: 11, name: 'Chemical Thermodynamics' },
+            { id: 'c6', subject: 'Chemistry', class: 11, name: 'Equilibrium' },
+            { id: 'c7', subject: 'Chemistry', class: 11, name: 'Redox Reactions' },
+            { id: 'c8', subject: 'Chemistry', class: 11, name: 'Organic: Basic Principles & Tech' },
+            { id: 'c9', subject: 'Chemistry', class: 11, name: 'Hydrocarbons' },
+            { id: 'c10', subject: 'Chemistry', class: 12, name: 'Solutions' },
+            { id: 'c11', subject: 'Chemistry', class: 12, name: 'Electrochemistry' },
+            { id: 'c12', subject: 'Chemistry', class: 12, name: 'Chemical Kinetics' },
+            { id: 'c13', subject: 'Chemistry', class: 12, name: 'd and f Block Elements' },
+            { id: 'c14', subject: 'Chemistry', class: 12, name: 'Coordination Compounds' },
+            { id: 'c15', subject: 'Chemistry', class: 12, name: 'p-Block Elements' },
+            { id: 'c16', subject: 'Chemistry', class: 12, name: 'Haloalkanes and Haloarenes' },
+            { id: 'c17', subject: 'Chemistry', class: 12, name: 'Alcohols, Phenols, Ethers' },
+            { id: 'c18', subject: 'Chemistry', class: 12, name: 'Aldehydes, Ketones, Carboxylics' },
+            { id: 'c19', subject: 'Chemistry', class: 12, name: 'Amines & Biomolecules' },
+            { id: 'c20', subject: 'Chemistry', class: 11, name: 'Purification/Practicals' },
+
+            // BIOLOGY (32)
+            { id: 'b1', subject: 'Biology', class: 11, name: 'The Living World' },
+            { id: 'b2', subject: 'Biology', class: 11, name: 'Biological Classification' },
+            { id: 'b3', subject: 'Biology', class: 11, name: 'Plant Kingdom' },
+            { id: 'b4', subject: 'Biology', class: 11, name: 'Animal Kingdom' },
+            { id: 'b5', subject: 'Biology', class: 11, name: 'Morphology of Flowering Plants' },
+            { id: 'b6', subject: 'Biology', class: 11, name: 'Anatomy of Flowering Plants' },
+            { id: 'b7', subject: 'Biology', class: 11, name: 'Structural Organisation in Animals' },
+            { id: 'b8', subject: 'Biology', class: 11, name: 'Cell: The Unit of Life' },
+            { id: 'b9', subject: 'Biology', class: 11, name: 'Biomolecules' },
+            { id: 'b10', subject: 'Biology', class: 11, name: 'Cell Cycle and Cell Division' },
+            { id: 'b11', subject: 'Biology', class: 11, name: 'Photosynthesis in Higher Plants' },
+            { id: 'b12', subject: 'Biology', class: 11, name: 'Respiration in Plants' },
+            { id: 'b13', subject: 'Biology', class: 11, name: 'Plant Growth and Development' },
+            { id: 'b14', subject: 'Biology', class: 11, name: 'Breathing and Exchange of Gases' },
+            { id: 'b15', subject: 'Biology', class: 11, name: 'Body Fluids and Circulation' },
+            { id: 'b16', subject: 'Biology', class: 11, name: 'Excretory Products & Elimination' },
+            { id: 'b17', subject: 'Biology', class: 11, name: 'Locomotion and Movement' },
+            { id: 'b18', subject: 'Biology', class: 11, name: 'Neural Control and Coordination' },
+            { id: 'b19', subject: 'Biology', class: 11, name: 'Chemical Coordination & Integrat' },
+            { id: 'b20', subject: 'Biology', class: 12, name: 'Sexual Repro in Flowering Plants' },
+            { id: 'b21', subject: 'Biology', class: 12, name: 'Human Reproduction' },
+            { id: 'b22', subject: 'Biology', class: 12, name: 'Reproductive Health' },
+            { id: 'b23', subject: 'Biology', class: 12, name: 'Principles of Inheritance & Var' },
+            { id: 'b24', subject: 'Biology', class: 12, name: 'Molecular Basis of Inheritance' },
+            { id: 'b25', subject: 'Biology', class: 12, name: 'Evolution' },
+            { id: 'b26', subject: 'Biology', class: 12, name: 'Human Health and Disease' },
+            { id: 'b27', subject: 'Biology', class: 12, name: 'Microbes in Human Welfare' },
+            { id: 'b28', subject: 'Biology', class: 12, name: 'Biotech: Principles & Processes' },
+            { id: 'b29', subject: 'Biology', class: 12, name: 'Biotech & its Applications' },
+            { id: 'b30', subject: 'Biology', class: 12, name: 'Organisms and Populations' },
+            { id: 'b31', subject: 'Biology', class: 12, name: 'Ecosystem' },
+            { id: 'b32', subject: 'Biology', class: 12, name: 'Biodiversity and Conservation' }
+        ];
+
+        const metricsList = ['lectures', 'ncert', 'notes', 'dpp', 'pyq', 'rev1', 'rev2', 'rev3', 'mistakes'];
+
+        let appData = {
+            chapters: [],
+            theme: {
+                accent: '#6b4cff',
+                bg: 'rgba(20, 20, 25, 0.6)',
+                text: '#f1f1f2',
+                wallpaper: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=2000&auto=format&fit=crop',
+                opacity: 0.4,
+                blur: 12
+            }
+        };
+
+        let currentFilter = { tab: 'All', search: '', confidence: 'All' };
+
+        // --- INITIALIZATION ---
+        function init() {
+            const savedData = localStorage.getItem('neet2027data');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+                // Schema check for updates
+                if(appData.chapters.length !== initialSyllabus.length) {
+                    mergeSyllabus();
+                }
+            } else {
+                appData.chapters = initialSyllabus.map(c => ({
+                    ...c,
+                    metrics: { lectures: false, ncert: false, notes: false, dpp: false, pyq: false, rev1: false, rev2: false, rev3: false, mistakes: false },
+                    confidence: '⚪ None',
+                    status: 'Not Started'
+                }));
+            }
+
+            applyThemeSettings();
+            setupEventListeners();
+            renderTable();
+            updateStats();
+        }
+
+        function mergeSyllabus() {
+            const currentMap = new Map(appData.chapters.map(c => [c.id, c]));
+            appData.chapters = initialSyllabus.map(c => {
+                if(currentMap.has(c.id)) return currentMap.get(c.id);
+                return {
+                    ...c,
+                    metrics: { lectures: false, ncert: false, notes: false, dpp: false, pyq: false, rev1: false, rev2: false, rev3: false, mistakes: false },
+                    confidence: '⚪ None',
+                    status: 'Not Started'
+                };
+            });
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem('neet2027data', JSON.stringify(appData));
+            updateStats();
+        }
+
+        // --- RENDER LOGIC ---
+        function renderTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            const filtered = appData.chapters.filter(c => {
+                let tabMatch = true;
+                if (currentFilter.tab === 'Class11') tabMatch = c.class === 11;
+                else if (currentFilter.tab === 'Class12') tabMatch = c.class === 12;
+                else if (currentFilter.tab !== 'All') tabMatch = c.subject === currentFilter.tab;
+
+                let searchMatch = c.name.toLowerCase().includes(currentFilter.search.toLowerCase());
+                
+                let confMatch = currentFilter.confidence === 'All' || c.confidence === currentFilter.confidence;
+
+                return tabMatch && searchMatch && confMatch;
+            });
+
+            filtered.forEach(ch => {
+                const tr = document.createElement('tr');
+                
+                // Info Column
+                let html = `
+                    <td>
+                        <span class="subj-pill subj-${ch.subject}">${ch.subject} (1${ch.class})</span>
+                        <span class="chapter-name">${ch.name}</span>
+                    </td>
+                `;
+
+                // Metrics Checkboxes
+                metricsList.forEach(m => {
+                    html += `
+                        <td style="text-align: center;">
+                            <input type="checkbox" onchange="updateMetric('${ch.id}', '${m}', this.checked)" ${ch.metrics[m] ? 'checked' : ''}>
+                        </td>
+                    `;
+                });
+
+                // Confidence
+                html += `
+                    <td>
+                        <select class="table-select" onchange="updateDropdown('${ch.id}', 'confidence', this.value)">
+                            <option value="⚪ None" ${ch.confidence === '⚪ None' ? 'selected' : ''}>⚪ Select</option>
+                            <option value="🔴 Low" ${ch.confidence === '🔴 Low' ? 'selected' : ''}>🔴 Low</option>
+                            <option value="🟡 Medium" ${ch.confidence === '🟡 Medium' ? 'selected' : ''}>🟡 Medium</option>
+                            <option value="🟢 Mastered" ${ch.confidence === '🟢 Mastered' ? 'selected' : ''}>🟢 Mastered</option>
+                        </select>
+                    </td>
+                `;
+
+                // Status
+                html += `
+                    <td>
+                        <select class="table-select" onchange="updateDropdown('${ch.id}', 'status', this.value)">
+                            <option value="Not Started" ${ch.status === 'Not Started' ? 'selected' : ''}>Not Started</option>
+                            <option value="In Progress" ${ch.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="Revision Due" ${ch.status === 'Revision Due' ? 'selected' : ''}>Revision Due</option>
+                            <option value="Completed" ${ch.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                        </select>
+                    </td>
+                `;
+
+                tr.innerHTML = html;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- UPDATE HANDLERS ---
+        window.updateMetric = function(id, metric, val) {
+            const ch = appData.chapters.find(c => c.id === id);
+            if(ch) {
+                ch.metrics[metric] = val;
+                
+                // Auto status update logic
+                const totalMetrics = Object.values(ch.metrics).filter(Boolean).length;
+                if(totalMetrics === 0) ch.status = 'Not Started';
+                else if(totalMetrics > 0 && totalMetrics < 9) ch.status = 'In Progress';
+                else if(totalMetrics === 9) ch.status = 'Completed';
+
+                saveData();
+                renderTable(); // Re-render to show updated status if changed
+            }
+        };
+
+        window.updateDropdown = function(id, key, val) {
+            const ch = appData.chapters.find(c => c.id === id);
+            if(ch) {
+                ch[key] = val;
+                saveData();
+            }
+        };
+
+        // --- STATS LOGIC ---
+        function updateStats() {
+            let totalMetrics = 0, completedMetrics = 0;
+            let subStats = {
+                Physics: { total: 0, completed: 0 },
+                Chemistry: { total: 0, completed: 0 },
+                Biology: { total: 0, completed: 0 }
+            };
+            let masteredCount = 0;
+
+            appData.chapters.forEach(ch => {
+                if(ch.confidence === '🟢 Mastered') masteredCount++;
+
+                const chapTotal = metricsList.length;
+                const chapComp = Object.values(ch.metrics).filter(Boolean).length;
+
+                totalMetrics += chapTotal;
+                completedMetrics += chapComp;
+
+                subStats[ch.subject].total += chapTotal;
+                subStats[ch.subject].completed += chapComp;
+            });
+
+            const overAllPct = totalMetrics === 0 ? 0 : Math.round((completedMetrics / totalMetrics) * 100);
+            document.getElementById('stat-overall-val').innerText = `${overAllPct}%`;
+            document.getElementById('stat-overall-bar').style.width = `${overAllPct}%`;
+            document.getElementById('stat-mastered').innerText = masteredCount;
+
+            ['Physics', 'Chemistry', 'Biology'].forEach(sub => {
+                const s = subStats[sub];
+                const pct = s.total === 0 ? 0 : Math.round((s.completed / s.total) * 100);
+                const short = sub === 'Physics' ? 'phy' : sub === 'Chemistry' ? 'chem' : 'bio';
+                document.getElementById(`stat-${short}-val`).innerText = `${pct}%`;
+                document.getElementById(`stat-${short}-bar`).style.width = `${pct}%`;
+            });
+        }
+
+        // --- FILTERING ---
+        function setupEventListeners() {
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentFilter.tab = e.target.getAttribute('data-filter');
+                    renderTable();
+                });
+            });
+
+            document.getElementById('search-bar').addEventListener('input', (e) => {
+                currentFilter.search = e.target.value;
+                renderTable();
+            });
+
+            document.getElementById('confidence-filter').addEventListener('change', (e) => {
+                currentFilter.confidence = e.target.value;
+                renderTable();
+            });
+
+            // Settings Listeners
+            document.getElementById('color-accent').addEventListener('input', e => updateThemeState('accent', e.target.value));
+            document.getElementById('color-bg').addEventListener('input', e => updateThemeState('bg', hexToRgbA(e.target.value, 0.6)));
+            document.getElementById('color-text').addEventListener('input', e => updateThemeState('text', e.target.value));
+            
+            document.getElementById('slider-opacity').addEventListener('input', e => updateThemeState('opacity', e.target.value));
+            document.getElementById('slider-blur').addEventListener('input', e => updateThemeState('blur', e.target.value));
+
+            // Close modal on click outside
+            document.getElementById('settings-overlay').addEventListener('click', e => {
+                if(e.target.id === 'settings-overlay') toggleSettings();
+            });
+        }
+
+        // --- THEMING & SETTINGS ---
+        window.toggleSettings = function() {
+            document.getElementById('settings-overlay').classList.toggle('active');
+        };
+
+        window.setWallpaper = function(url) {
+            updateThemeState('wallpaper', url);
+        };
+
+        window.applyTheme = function(presetName) {
+            const presets = {
+                'Notion Dark': { accent: '#ffffff', bg: 'rgba(25, 25, 25, 0.8)', text: '#e5e5e5' },
+                'Midnight Obsidian': { accent: '#6366f1', bg: 'rgba(15, 23, 42, 0.7)', text: '#f8fafc' },
+                'Cyber Rose': { accent: '#f43f5e', bg: 'rgba(30, 20, 25, 0.7)', text: '#ffe4e6' },
+                'Forest Sage': { accent: '#10b981', bg: 'rgba(20, 30, 25, 0.7)', text: '#d1fae5' }
+            };
+            const p = presets[presetName];
+            if(p) {
+                updateThemeState('accent', p.accent);
+                updateThemeState('bg', p.bg);
+                updateThemeState('text', p.text);
+                
+                // Update inputs visually
+                document.getElementById('color-accent').value = p.accent;
+                document.getElementById('color-text').value = p.text;
+            }
+        };
+
+        function updateThemeState(key, value) {
+            appData.theme[key] = value;
+            saveData();
+            applyThemeSettings();
+        }
+
+        function applyThemeSettings() {
+            const root = document.documentElement;
+            const t = appData.theme;
+            
+            root.style.setProperty('--primary-accent', t.accent);
+            root.style.setProperty('--card-bg', t.bg);
+            root.style.setProperty('--text-primary', t.text);
+            root.style.setProperty('--bg-overlay', `rgba(0,0,0,${t.opacity})`);
+            root.style.setProperty('--bg-blur', `${t.blur}px`);
+            
+            document.getElementById('bg-image').style.backgroundImage = `url('${t.wallpaper}')`;
+            
+            // Sync UI controls
+            document.getElementById('slider-opacity').value = t.opacity;
+            document.getElementById('slider-blur').value = t.blur;
+            document.getElementById('custom-wp-url').value = t.wallpaper;
+        }
+
+        function hexToRgbA(hex, alpha) {
+            let c;
+            if(/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)){
+                c= hex.substring(1).split('');
+                if(c.length== 3){
+                    c= [c[0], c[0], c[1], c[1], c[2], c[2]];
+                }
+                c= '0x'+c.join('');
+                return 'rgba('+[(c>>16)&255, (c>>8)&255, c&255].join(',')+','+alpha+')';
+            }
+            return hex; // fallback
+        }
+
+        // --- IMPORT / EXPORT ---
+        window.exportData = function() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", `neet2027_backup_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        };
+
+        window.importData = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if(imported.chapters && imported.theme) {
+                        appData = imported;
+                        saveData();
+                        applyThemeSettings();
+                        renderTable();
+                        alert("Data imported successfully!");
+                    } else {
+                        alert("Invalid file format.");
+                    }
+                } catch(err) {
+                    alert("Error parsing JSON file.");
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        // Bootstrap App
+        window.onload = init;
+
+    </script>
+</body>
+</html>
+
